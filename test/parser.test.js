@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseBlocks } from "../src/parser.js";
-import { p, h, q, hr } from "./helpers.js";
+import { p, h, q, hr, ol, ul } from "./helpers.js";
 
 //table driven test
 //variables: case name, test input, expected output
@@ -48,6 +48,47 @@ const hrCases = [
     ["dashes with text is a paragraph", "--- hello", [p("--- hello")]],
     ["dashes inside text is a paragraph", "a --- b", [p("a --- b")]],
 ];
+const listCases = [
+    //basics
+    ["single unordered item", "- a", [ul("a")]],
+    ["multiple unordered items", "- a\n- b", [ul("a", "b")]],
+    ["asterisk markers", "* a\n* b", [ul("a", "b")]],
+    ["mixed - and * stay one list", "- a\n* b", [ul("a", "b")]],
+    ["single ordered item", "1. a", [ol("a")]],
+    ["multiple ordered items", "1. a\n2. b", [ol("a", "b")]],
+    ["multi-digit number", "10. a", [ol("a")]],
+    ["any starting number works", "5. a\n9. b", [ol("a", "b")]],
+
+    //switching kinds
+    ["unordered then ordered", "- a\n1. b", [ul("a"), ol("b")]],
+    ["ordered then unordered", "1. a\n- b", [ol("a"), ul("b")]],
+
+    //neighbors, no blank lines
+    ["paragraph then list", "a\n- b", [p("a"), ul("b")]],
+    ["list then paragraph", "- a\nb", [ul("a"), p("b")]],
+    ["heading then list", "# T\n- a", [h(1, "T"), ul("a")]],
+    ["list then heading", "- a\n# T", [ul("a"), h(1, "T")]],
+    ["list then rule", "- a\n---", [ul("a"), hr()]],
+    ["quote then list", "> a\n- b", [q("a"), ul("b")]],
+    ["list then quote", "- a\n> b", [ul("a"), q("b")]],
+
+    //blank lines
+    ["blank line splits lists", "- a\n\n- b", [ul("a"), ul("b")]],
+
+    //content stays raw
+    ["inline markup is not parsed", "- **a**", [ul("**a**")]],
+    ["text after first marker is kept", "3. a. b", [ol("a. b")]],
+
+    //near misses (should NOT be lists)
+    ["no space after dash", "-a", [p("-a")]],
+    ["no space after period", "1.a", [p("1.a")]],
+    ["period without digits", ". a", [p(". a")]],
+    ["indented marker is a paragraph", "  - a", [p("  - a")]],
+
+    //documented quirks
+    ["marker with no text", "- ", [ul("")]],
+    ["asterisk rule is a list in v1", "* * *", [ul("* *")]],
+];
 
 //main test loops
 //paragraphs
@@ -71,6 +112,12 @@ for(const [name, input, expected] of blockquoteCases){
 //horizontal row
 for(const [name, input, expected] of hrCases){
     test(`HR test: ${name}`, ()=>{
+        assert.deepEqual(parseBlocks(input), expected);
+    });
+}
+//lists
+for(const [name, input, expected] of listCases){
+    test(`List test: ${name}`, ()=>{
         assert.deepEqual(parseBlocks(input), expected);
     });
 }

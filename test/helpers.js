@@ -30,4 +30,22 @@ const hr = ()=>{
     }
 }
 
-export { p, h, q, hr };
+//ordered list factory function
+const ol = (...items)=>{
+    return {
+        type: "list",
+        ordered: true,
+        items
+    }
+};
+
+//un-ordered list factory function
+const ul = (...items)=>{
+    return {
+        type: "list",
+        ordered: false,
+        items
+    }
+};
+
+export { p, h, q, hr, ol, ul };

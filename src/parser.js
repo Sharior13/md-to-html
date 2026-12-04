@@ -2,6 +2,8 @@ const parseBlocks = (md)=>{
     const blocks = [];
     let paragraphLines = [];
     let quoteLines = [];
+    let listItems = [];
+    let isListOrdered = false;
 
     //helper function to push collected lines to blocks
     //flush paragraphs
@@ -24,9 +26,48 @@ const parseBlocks = (md)=>{
             quoteLines = [];
         }
     };
+    //const flush list items
+    const flushList = ()=>{
+        if(listItems.length > 0){
+            blocks.push({
+                type: 'list',
+                ordered: isListOrdered,
+                items: listItems
+            });
+            listItems = [];
+        }
+    };
     const flush = ()=>{
         flushParagraph();
         flushBlockquote();
+        flushList();
+    };
+
+    //parse list
+    const parseListMarker = (line)=>{
+        //for unordered lists
+        if(line.startsWith('- ') || line.startsWith('* ')){
+            return {
+                ordered: false,
+                text: line.slice(2)
+            };
+        }
+
+        //for ordered lists
+        let i = 0;
+        while(i < line.length && line[i] >= "0" && line[i] <= "9"){
+            i++;
+        }
+
+        if(i > 0 && line.startsWith(". ", i)){
+            return {
+                ordered: true,
+                text: line.slice(i+2)
+            };
+        }
+
+        //if not a list item
+        return null;
     };
 
     //main loop, visit the array line by line
@@ -37,9 +78,11 @@ const parseBlocks = (md)=>{
             flush();
             continue;
         }
+        
+        let level = 0;
+        let item = parseListMarker(line);
 
         //check for headings
-        let level = 0;
         //count leading #s
         while(level < 6 && line[level] === "#"){
             level++;
@@ -64,15 +107,30 @@ const parseBlocks = (md)=>{
         //blockquote
         else if(line.startsWith('>')){
             flushParagraph();
+            flushList();
             let text = line.slice(1);
             if(text.startsWith(' ')){
                 text = text.slice(1);
             }
             quoteLines.push(text);
         }
+        //list item
+        else if(item !== null){
+            flushParagraph();
+            flushBlockquote();
+            //check for last list and clear if its new list
+            if(listItems.length > 0 && isListOrdered !== item.ordered){
+                flushList();
+            }
+            //update ordered flag
+            isListOrdered = item.ordered;
+            listItems.push(item.text);
+
+        }
         //treat as a paragraph if nothing special
         else{
             flushBlockquote();
+            flushList();
             paragraphLines.push(line);
         }
     }
