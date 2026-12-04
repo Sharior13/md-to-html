@@ -1,9 +1,11 @@
 const parseBlocks = (md)=>{
     const blocks = [];
     let paragraphLines = [];
+    let quoteLines = [];
 
-    //helper function to push collected paragraph to blocks
-    const flush = ()=>{
+    //helper function to push collected lines to blocks
+    //flush paragraphs
+    const flushParagraph = ()=>{
         if(paragraphLines.length > 0){
             blocks.push({
                 type: 'paragraph',
@@ -11,6 +13,20 @@ const parseBlocks = (md)=>{
             });
             paragraphLines = [];
         }
+    };
+    //flush blockquotes
+    const flushBlockquote = ()=>{
+        if(quoteLines.length > 0){
+            blocks.push({
+                type: 'blockquote',
+                text: quoteLines.join(' ')
+            });
+            quoteLines = [];
+        }
+    };
+    const flush = ()=>{
+        flushParagraph();
+        flushBlockquote();
     };
 
     //main loop, visit the array line by line
@@ -38,7 +54,25 @@ const parseBlocks = (md)=>{
                 text: line.slice(level+1)
             });
         }
+        //horizontal bar
+        else if(line.trim() === '---'){
+            flush();
+            blocks.push({
+                type: 'hr',
+            });
+        }
+        //blockquote
+        else if(line.startsWith('>')){
+            flushParagraph();
+            let text = line.slice(1);
+            if(text.startsWith(' ')){
+                text = text.slice(1);
+            }
+            quoteLines.push(text);
+        }
+        //treat as a paragraph if nothing special
         else{
+            flushBlockquote();
             paragraphLines.push(line);
         }
     }

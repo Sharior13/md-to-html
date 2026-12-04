@@ -15,4 +15,19 @@ const h = (level, text)=>{
     }
 };
 
-export { p, h };
+//blockquote factory function
+const q = (text)=>{
+    return {
+        type: "blockquote",
+        text
+    }
+};
+
+//horizontal line factory function
+const hr = ()=>{
+    return {
+        type: "hr"
+    }
+}
+
+export { p, h, q, hr };
