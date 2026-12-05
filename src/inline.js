@@ -1,4 +1,3 @@
-
 //escape html
 const escapeHtml = (text)=>{
     return text
@@ -39,6 +38,16 @@ const findBoldClose = (text, from)=>{
     //no closing asteriks
     return -1;
 };
+const isSafeUrl = (url)=>{
+    const u = url.trim().toLowerCase();
+    if(u.startsWith("http://") || u.startsWith("https://") || u.startsWith("mailto:")){
+        return true;
+    }
+    //anything else is only allowed if it has no scheme
+    const colon = u.indexOf(":");
+    const slash = u.indexOf("/");
+    return colon === -1 || (slash !== -1 && slash < colon);
+};
 
 const parseInline = (text)=>{
     let output = "";
@@ -75,6 +84,40 @@ const parseInline = (text)=>{
                 output += `<em>${parseInline(inner)}</em>`;
                 i = end + 1;
                 continue;
+            }
+        }
+
+        //check images
+        if(text[i] === "!" && text[i+1] === "["){
+            const endAlt = text.indexOf("]", i+2);
+            if(endAlt !== -1 && text[endAlt+1] === "("){
+                const endUrl = text.indexOf(")", endAlt+2);
+                if(endUrl !== -1){
+                    const url = text.slice(endAlt+2, endUrl).trim();
+                    const alt = text.slice(i+2, endAlt);
+                    if(url !== "" && isSafeUrl(url)){
+                        output += `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}">`;
+                        i = endUrl + 1;
+                        continue;
+                    }
+                }
+            }
+        }
+
+        //check links
+        if(text[i] === "["){
+            const endLabel = text.indexOf("]", i+1);
+            if(endLabel !== -1 && text[endLabel+1] === "("){
+                const endUrl = text.indexOf(")", endLabel+2);
+                if(endUrl !== -1){
+                    const url = text.slice(endLabel+2, endUrl).trim();
+                    const label = text.slice(i+1, endLabel);
+                    if(label.trim() !== "" && url !== "" && isSafeUrl(url)){
+                        output += `<a href="${escapeHtml(url)}">${parseInline(label)}</a>`;
+                        i = endUrl + 1;
+                        continue;
+                    }
+                }
             }
         }
 
