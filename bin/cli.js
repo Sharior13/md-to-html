@@ -7,7 +7,7 @@ const HELP = `Usage: mdhtml <input.md> [options]
 Writes <input>.html next to the input file by default.
 
 Options:
-    -o, --outout <file>     Write to this file instead
+    -o, --output <file>     Write to this file instead
     -p, --print             Print the HTML instead of writing a file
     -h, --help              Show this help message
     -v, --version           Show the version`;
