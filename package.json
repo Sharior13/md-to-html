@@ -1,11 +1,14 @@
 {
   "name": "markdown-to-html",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "A Markdown to HTML file converter written in plain JavaScript.",
   "license": "MIT",
   "author": "Sharior13",
   "type": "module",
   "main": "src/index.js",
+  "bin": { "mdhtml": "./bin/cli.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test test/*test.js"
   }
