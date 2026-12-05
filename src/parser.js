@@ -4,6 +4,9 @@ const parseBlocks = (md)=>{
     let quoteLines = [];
     let listItems = [];
     let isListOrdered = false;
+    let codeLines = [];
+    let isCode = false;
+    let codeLang = null;
 
     //helper function to push collected lines to blocks
     //flush paragraphs
@@ -36,6 +39,15 @@ const parseBlocks = (md)=>{
             });
             listItems = [];
         }
+    };
+    //flush code
+    const flushCode = ()=>{
+        blocks.push({
+            type: 'code',
+            lang: codeLang || null,
+            text: codeLines.join('\n')
+        });
+        codeLines = [];
     };
     const flush = ()=>{
         flushParagraph();
@@ -72,6 +84,23 @@ const parseBlocks = (md)=>{
 
     //main loop, visit the array line by line
     for(const line of md.split('\n')){
+
+        //check for code
+        if(line.startsWith('```') && !isCode){
+            flush();
+            isCode = true;
+            codeLang = line.slice(3).trim();
+            continue;
+        }
+        if(isCode){
+            if(line.trim() === '```'){
+                isCode = false;
+                flushCode();
+                continue;
+            }
+            codeLines.push(line);
+            continue;
+        }
 
         //finish a paragraph if a blank line appears
         if(line.trim() === ""){
@@ -133,6 +162,11 @@ const parseBlocks = (md)=>{
             flushList();
             paragraphLines.push(line);
         }
+    }
+
+    //handle unclosed code fence
+    if(isCode){
+        flushCode();
     }
 
     flush();

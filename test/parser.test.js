@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseBlocks } from "../src/parser.js";
-import { p, h, q, hr, ol, ul } from "./helpers.js";
+import { p, h, q, hr, ol, ul, code } from "./helpers.js";
 
 //table driven test
 //variables: case name, test input, expected output
@@ -89,6 +89,49 @@ const listCases = [
     ["marker with no text", "- ", [ul("")]],
     ["asterisk rule is a list in v1", "* * *", [ul("* *")]],
 ];
+const codeCases = [
+    // basics
+    ["no language", "```\nhello\n```", [code(null, "hello")]],
+    ["with language", "```js\nconst a = 1;\n```", [code("js", "const a = 1;")]],
+    ["multiple lines", "```\na\nb\n```", [code(null, "a\nb")]],
+    ["empty block", "```\n```", [code(null, "")]],
+    ["language label is trimmed", "``` js \nx\n```", [code("js", "x")]],
+
+    // contents stay literal
+    ["blank line inside is kept", "```\na\n\nb\n```", [code(null, "a\n\nb")]],
+    ["indentation is kept", "```\n  indented\n```", [code(null, "  indented")]],
+    [
+        "markdown inside stays literal",
+        "```\n# not a heading\n- not a list\n> not a quote\n---\n```",
+        [code(null, "# not a heading\n- not a list\n> not a quote\n---")],
+    ],
+
+    // neighbors, no blank lines
+    ["paragraph then code", "a\n```\nb\n```", [p("a"), code(null, "b")]],
+    ["code then paragraph", "```\nb\n```\na", [code(null, "b"), p("a")]],
+    ["list then code", "- a\n```\nb\n```", [ul("a"), code(null, "b")]],
+    ["quote then code", "> a\n```\nb\n```", [q("a"), code(null, "b")]],
+    [
+        "heading, code, heading",
+        "# T\n```\na\n```\n# U",
+        [h(1, "T"), code(null, "a"), h(1, "U")],
+    ],
+    [
+        "two code blocks",
+        "```\na\n```\n\n```\nb\n```",
+        [code(null, "a"), code(null, "b")],
+    ],
+
+    // closing fence and unclosed fences
+    ["closing fence with trailing spaces", "```\na\n```  ", [code(null, "a")]],
+    ["unclosed fence runs to the end", "```\na\nb", [code(null, "a\nb")]],
+    ["unclosed fence keeps its language", "```js\na", [code("js", "a")]],
+
+    // near misses (should NOT be code blocks)
+    ["inline code is a paragraph", "`code`", [p("`code`")]],
+    ["two backticks is a paragraph", "``", [p("``")]],
+    ["fence in the middle of a line", "text ``` more", [p("text ``` more")]],
+];
 
 //main test loops
 //paragraphs
@@ -118,6 +161,12 @@ for(const [name, input, expected] of hrCases){
 //lists
 for(const [name, input, expected] of listCases){
     test(`List test: ${name}`, ()=>{
+        assert.deepEqual(parseBlocks(input), expected);
+    });
+}
+//code
+for (const [name, input, expected] of codeCases) {
+    test(`Code test: ${name}`, () => {
         assert.deepEqual(parseBlocks(input), expected);
     });
 }

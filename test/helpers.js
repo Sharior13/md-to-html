@@ -48,4 +48,13 @@ const ul = (...items)=>{
     }
 };
 
-export { p, h, q, hr, ol, ul };
+//code fence factory function
+const code = (lang, text)=>{
+    return {
+        type: "code",
+        lang: lang || null,
+        text
+    }
+};
+
+export { p, h, q, hr, ol, ul, code };
