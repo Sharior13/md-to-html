@@ -47,8 +47,12 @@ const parseInline = (text)=>{
     while(i < text.length){
         //check for code
         if(text[i] === "`"){
-            output += text[i];
-            continue;
+            const end = text.indexOf("`", i+1);
+            if(end > i+1){
+                output += `<code>${escapeHtml(text.slice(i+1, end))}</code>`;
+                i = end + 1;
+                continue;
+            }
         }
         //check for bold
         if(text[i] === "*" && text[i+1] === "*"){
