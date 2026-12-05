@@ -1,26 +1,19 @@
-//escape html
-const escapeHtml = (text)=>{
-    return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-};
+import { escapeHtml, parseInline } from "./inline.js";
 
 //rendering helper functions
 const renderParagraph = (block)=>{
-    return `<p>${escapeHtml(block.text)}</p>`;
+    return `<p>${parseInline(block.text)}</p>`;
 };
 const renderHeading = (block)=>{
-    return `<h${block.level}>${escapeHtml(block.text)}</h${block.level}>`;
+    return `<h${block.level}>${parseInline(block.text)}</h${block.level}>`;
 };
 const renderBlockquote = (block)=>{
-    return `<blockquote><p>${escapeHtml(block.text)}</p></blockquote>`;
+    return `<blockquote><p>${parseInline(block.text)}</p></blockquote>`;
 };
 const renderList = (block)=>{
     const tag = block.ordered ? "ol": "ul";
     const items = block.items.map((item)=>{
-        return `<li>${escapeHtml(item)}</li>`;
+        return `<li>${parseInline(item)}</li>`;
     }).join("");
     return `<${tag}>${items}</${tag}>`;
 };
