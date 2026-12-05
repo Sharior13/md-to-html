@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { parseBlocks } from "../src/parser.js";
 import { p, h, q, hr, ol, ul, code } from "./helpers.js";
@@ -133,40 +133,20 @@ const codeCases = [
     ["fence in the middle of a line", "text ``` more", [p("text ``` more")]],
 ];
 
-//main test loops
-//paragraphs
-for(const [name, input, expected] of paragraphCases){
-    test(`Paragraph test: ${name}`, ()=>{
-        assert.deepEqual(parseBlocks(input), expected);
-    });
-}
-//headers
-for(const [name, input, expected] of headingCases){
-    test(`Header test: ${name}`, ()=>{
-        assert.deepEqual(parseBlocks(input), expected);
-    });
-}
-//blockquotes
-for(const [name, input, expected] of blockquoteCases){
-    test(`Blockquote test: ${name}`, ()=>{
-        assert.deepEqual(parseBlocks(input), expected);
+//main test loop
+const runCases = (label, cases)=>{
+    describe(`${label} parsing`, ()=>{
+        for(const [name, input, expected] of cases){
+            test(name, ()=>{
+                assert.deepEqual(parseBlocks(input), expected);
+            });
+        }
     });
 };
-//horizontal row
-for(const [name, input, expected] of hrCases){
-    test(`HR test: ${name}`, ()=>{
-        assert.deepEqual(parseBlocks(input), expected);
-    });
-}
-//lists
-for(const [name, input, expected] of listCases){
-    test(`List test: ${name}`, ()=>{
-        assert.deepEqual(parseBlocks(input), expected);
-    });
-}
-//code
-for (const [name, input, expected] of codeCases) {
-    test(`Code test: ${name}`, () => {
-        assert.deepEqual(parseBlocks(input), expected);
-    });
-}
+
+runCases("Paragraphs", paragraphCases);
+runCases("Headings", headingCases);
+runCases("Blockquotes", blockquoteCases);
+runCases("Horizontal rules", hrCases);
+runCases("Lists", listCases);
+runCases("Code blocks", codeCases);
