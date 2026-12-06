@@ -1,14 +1,20 @@
 {
-  "name": "markdown-to-html",
+  "name": "@sharior13/mdhtml",
   "version": "0.1.0",
   "description": "A Markdown to HTML file converter written in plain JavaScript.",
+  "keywords": ["markdown", "html", "converter", "cli"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sharior13/md-to-html.git"
+  },
   "license": "MIT",
   "author": "Sharior13",
   "type": "module",
+  "publishConfig": { "access": "public" },
   "main": "src/index.js",
   "bin": { "mdhtml": "./bin/cli.js" },
   "files": ["bin", "src"],
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*test.js"
   }

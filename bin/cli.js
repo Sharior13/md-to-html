@@ -7,10 +7,10 @@ const HELP = `Usage: mdhtml <input.md> [options]
 Writes <input>.html next to the input file by default.
 
 Options:
-    -o, --output <file>     Write to this file instead
-    -p, --print             Print the HTML instead of writing a file
-    -h, --help              Show this help message
-    -v, --version           Show the version`;
+    -o, --output <file>     Write to this file instead. Missing folders are created.
+    -p, --print             Print the HTML to the terminal instead of writing a file.
+    -h, --help              Show this help message.
+    -v, --version           Show the version.`;
 const fail = (msg) =>{
     console.error(`Error: ${msg}`);
     process.exitCode = 1;
